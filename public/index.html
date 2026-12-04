@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lógos BPO – Conciliação</title>
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head><body>
+<header class="top"><div class="wrap">
+ <img class="logo" alt="Lógos BPO – Gestão Inteligente" src="logo.png">
+ <select id="sel-cliente" class="hidden" aria-label="Cliente"></select>
+ <div class="client" id="client"></div>
+ <div class="months" role="group" aria-label="Mês de fechamento" id="months"></div>
+ <nav id="nav" class="hidden"><a href="#painel" data-v="painel">Painel</a><a href="#conciliacao" data-v="conciliacao">Conciliação</a><a href="#orcamento" data-v="orcamento">Orçamento</a><a href="#usuarios" data-v="usuarios" class="hidden" id="nav-adm">Administração</a></nav>
+ <div class="user hidden" id="user"><span id="user-n"></span><button id="sair">Sair</button></div>
+</div></header>
+
+<main class="wrap">
+<section id="v-login" class="hidden"><form class="login" id="f-login">
+ <h1>Entrar</h1><p>Plataforma de conciliação da Lógos BPO.</p>
+ <label for="l-email">E-mail</label><input id="l-email" type="email" autocomplete="username" required>
+ <label for="l-senha">Senha</label><input id="l-senha" type="password" autocomplete="current-password" required>
+ <button class="btn p" type="submit">Entrar</button>
+ <button class="btn" type="button" id="l-reset">Esqueci a senha</button>
+ <p class="msg" id="l-msg" style="margin-top:10px"></p>
+</form></section>
+
+<section id="v-espera" class="hidden"><div class="login"><h1>Acesso em liberação</h1><p>Seu usuário foi criado. A equipe da Lógos precisa definir seu perfil e o cliente que você acompanha. Assim que isso for feito, recarregue a página.</p></div></section>
+
+<section class="view" id="v-painel">
+ <div class="head"><div><h1 id="p-h1"></h1><p id="p-lead"></p></div><button class="btn" id="b-refresh">Atualizar</button></div>
+ <div class="kpis" id="kpis"></div>
+ <div class="grid2">
+  <div class="card"><h2>Quanto o sistema concilia sozinho</h2><p class="sub">Itens casados automaticamente ÷ total, por cruzamento</p><div id="bars-auto"></div></div>
+  <div class="card"><h2 id="cx-t"></h2><p class="sub" id="cx-s"></p><div id="bars-comp"></div><div id="cx-n"></div></div>
+ </div>
+ <div class="card" style="margin-top:14px"><h2>Alertas por conciliação</h2><p class="sub">Atualizado conforme a equipe trata os alertas</p>
+  <div class="scroll"><table id="t-resumo"><thead><tr><th>Conciliação</th><th class="num">Alta</th><th class="num">Média</th><th class="num">Baixa</th><th class="num">Abertos</th><th class="num">Resolvidos</th></tr></thead><tbody></tbody></table></div></div>
+</section>
+
+<section class="view" id="v-conciliacao">
+ <div class="head"><div><h1>Mesa de conciliação</h1><p>À esquerda, o lançamento importado (somente leitura). À direita, o conciliado: corrija, classifique e justifique. A diferença é recalculada na hora e o original nunca é alterado.</p></div></div>
+ <div class="desk">
+  <div><div class="filters">
+   <select id="fc" aria-label="Conciliação"></select>
+   <select id="fs" aria-label="Severidade"><option value="">Toda severidade</option><option>Alta</option><option>Média</option><option>Baixa</option></select>
+   <select id="fst" aria-label="Status"><option value="">Todo status</option><option value="abertos">Só abertos</option></select>
+   <input id="fq" type="search" placeholder="Buscar nome, valor, descrição" aria-label="Buscar">
+  </div><div class="list" id="list" role="listbox" aria-label="Alertas"></div><p class="note" id="cnt"></p></div>
+  <div class="sheet" id="sheet"></div>
+ </div>
+</section>
+
+<section class="view" id="v-orcamento">
+ <div class="head"><div><h1><span id="o-ref"></span> precisa faturar pelo menos <span id="h-min"></span></h1><p>O repasse aos profissionais entra como percentual da produção (só existe se houver atendimento). Fixos e semi-fixos são cobertos pela margem que sobra. Base: médias dos meses fechados.</p></div></div>
+ <div class="orc">
+  <div class="card">
+   <small style="color:var(--mut)">Faturamento mínimo (ponto de equilíbrio)</small>
+   <div class="big num" style="text-align:left" id="o-min"></div><small id="o-dia"></small>
+   <div class="res"><div><small>Meta com margem de segurança</small><b class="num" id="o-meta"></b></div><div><small>Resultado projetado</small><b class="num" id="o-res"></b></div><div><small>Margem de contribuição</small><b class="num" id="o-mc"></b></div></div>
+   <h2 style="font-size:16px">Do faturamento ao resultado</h2><div class="wf" id="wf"></div>
+   <p class="sub" style="margin-top:12px" id="fora"></p>
+  </div>
+  <div class="card"><h2>Premissas</h2><p class="sub" id="o-sub"></p>
+   <div id="ins"></div>
+   <div class="acts" id="o-acts"><button class="btn p" id="o-save">Salvar premissas</button><button class="btn" id="o-reset">Voltar às médias</button></div><p class="msg" id="o-msg"></p>
+  </div>
+ </div>
+</section>
+
+<section class="view" id="v-usuarios">
+ <div class="card" style="margin-bottom:14px"><h2>Importar fechamento</h2><p class="sub">Arquivo .json gerado pelo motor de conciliação da Lógos (um ou mais meses de um cliente). Alertas já existentes não são sobrescritos: o trabalho de conciliação é preservado.</p>
+  <input type="file" id="imp-file" accept=".json,application/json"> <button class="btn p" id="imp-go">Importar</button><p class="msg" id="imp-msg"></p></div>
+ <div class="head"><div><h1>Usuários e perfis</h1><p>Crie o usuário em Supabase › Authentication › Add user (e-mail e senha). Ele aparece aqui sem acesso; defina o perfil e o cliente.</p></div></div>
+ <div class="card scroll"><table class="adm"><thead><tr><th>E-mail</th><th>Nome</th><th>Perfil</th><th>Cliente</th><th></th></tr></thead><tbody id="t-users"></tbody></table><p class="msg" id="u-msg"></p></div>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body></html>
