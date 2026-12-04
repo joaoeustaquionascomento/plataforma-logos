@@ -70,7 +70,16 @@
 <section class="view" id="v-usuarios">
  <div class="card" style="margin-bottom:14px"><h2>Importar fechamento</h2><p class="sub">Arquivo .json gerado pelo motor de conciliação da Lógos (um ou mais meses de um cliente). Alertas já existentes não são sobrescritos: o trabalho de conciliação é preservado.</p>
   <input type="file" id="imp-file" accept=".json,application/json"> <button class="btn p" id="imp-go">Importar</button><p class="msg" id="imp-msg"></p></div>
- <div class="head"><div><h1>Usuários e perfis</h1><p>Crie o usuário em Supabase › Authentication › Add user (e-mail e senha). Ele aparece aqui sem acesso; defina o perfil e o cliente.</p></div></div>
+ <div class="head"><div><h1>Usuários e perfis</h1><p>Crie o acesso aqui e envie à pessoa o endereço da plataforma, o e-mail e a senha inicial. Ela pode trocar a senha em "Esqueci a senha".</p></div></div>
+ <form class="card" id="f-novo" style="margin-bottom:14px"><h2>Novo usuário</h2>
+  <div class="filters" style="margin-top:10px">
+   <input id="n-nome" placeholder="Nome" aria-label="Nome">
+   <input id="n-email" type="email" placeholder="E-mail" aria-label="E-mail" required>
+   <input id="n-senha" type="text" placeholder="Senha inicial (mín. 8)" aria-label="Senha inicial" required minlength="8">
+   <select id="n-papel" aria-label="Perfil"></select>
+   <select id="n-cli" aria-label="Cliente"></select>
+   <button class="btn p" type="submit">Criar usuário</button>
+  </div><p class="msg" id="n-msg"></p></form>
  <div class="card scroll"><table class="adm"><thead><tr><th>E-mail</th><th>Nome</th><th>Perfil</th><th>Cliente</th><th></th></tr></thead><tbody id="t-users"></tbody></table><p class="msg" id="u-msg"></p></div>
 </section>
 </main>

@@ -255,7 +255,24 @@ $('#o-save').onclick = async () => {
 };
 
 /* ---------- usuários (aprovador Lógos) ---------- */
+function fillNovo() {
+  $('#n-papel').innerHTML = Object.entries(PAPEIS).map(([k, l]) => `<option value="${k}" ${k === 'cliente_gestor' ? 'selected' : ''}>${esc(l)}</option>`).join('');
+  $('#n-cli').innerHTML = '<option value="">Cliente…</option>' + clientes.map(c => `<option value="${c.id}">${esc(c.nome)}</option>`).join('');
+}
+$('#f-novo').addEventListener('submit', async e => {
+  e.preventDefault(); const m = $('#n-msg');
+  const body = { nome: $('#n-nome').value.trim(), email: $('#n-email').value.trim(), senha: $('#n-senha').value, papel: $('#n-papel').value, cliente_id: $('#n-cli').value || null };
+  if (body.papel.startsWith('cliente') && !body.cliente_id) { m.textContent = 'Escolha o cliente.'; return; }
+  m.textContent = 'Criando…';
+  const { data, error } = await sb.functions.invoke('criar-usuario', { body });
+  let erro = data && data.erro;
+  if (error && !erro) { try { erro = (await error.context.json()).erro; } catch (x) { erro = 'Não foi possível criar o usuário.'; } }
+  if (erro) { m.textContent = erro; return; }
+  m.textContent = `Usuário ${body.email} criado. Envie o endereço da plataforma, o e-mail e a senha inicial.`;
+  $('#f-novo').reset(); fillNovo(); loadUsers();
+});
 async function loadUsers() {
+  fillNovo();
   const { data } = await sb.from('perfis').select('*').order('criado_em');
   $('#t-users').innerHTML = (data || []).map(u => `<tr data-id="${u.user_id}"><td>${esc(u.email)}</td><td><input data-f="nome" value="${esc(u.nome || '')}" style="min-height:38px;border:1px solid var(--line);border-radius:8px;padding:4px 8px;width:100%"></td>
     <td><select data-f="papel"><option value="">Sem acesso</option>${Object.entries(PAPEIS).map(([k, l]) => `<option value="${k}" ${u.papel === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></td>
